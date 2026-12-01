@@ -115,10 +115,27 @@ body{
   justify-content: center;
   gap: 30px;
 }
+.courses-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+  margin: 0 auto;
+}
+
+#beginnercourses{
+    padding: 40px 60px;
+}
+#beginnercourses h2{
+    font-size: 40px;
+    font-weight: 500;
+    font-family: 'Rubik', sans-serif;
+    margin-left: 10px;
+    margin-top: 0;
+}
 
 .card {
   flex: 1;
-  background-color: var(--cloud);
+  background-color: #bbd4ef;
   padding: 20px;
   border-radius: 12px;
   text-align: left;
@@ -137,7 +154,28 @@ body{
   font-family: var(--serif);
 }
 .card p {
-  color: var(--maroon);
+  color: #62676b;
+  font-style: italic;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.card-btn{
+    padding: 10px 20px;
+    background-color: #112a46;
+    color: rgb(255, 255, 255);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 10px;
+    flex: 1;
+    text-align: center;
 }
 .video, .audio{
     padding: 0px 60px;
@@ -163,49 +201,25 @@ body{
     font-family: var(--serif);
     font-size: 18px;
 }
-footer{
-    color: rgb(247, 246, 246);
-    padding: 60px;
-    font-family: var(--mono);
-    font-style: italic;
-    text-align: right;
-}
-#contact{
-    padding: 0px 60px;
-}
-#contact h2{
-    font-size: 40px;
-    font-weight: 500;
-    font-family: 'Rubik', sans-serif;
-    margin-bottom: 10px;
-}
-#contact p{
-    font-family: var(--serif);
-    font-size: 18px;
-    margin:0;
-}
 #contact ul{
     list-style: none;
-    padding: 0;
-    margin-top: 10px;
+    padding:0;
 }
 #contact a{
     text-decoration: none;
-}
-#quicklinks{
-    padding: 0px 60px;
-}
-#quicklinks h2{
-    font-size: 40px;
-    font-weight: 500;
-    font-family: 'Rubik', sans-serif;
-    margin-bottom: 10px;
+    color: black;
 }
 #quicklinks ul{
     list-style: none;
     padding: 0;
-    margin-top: 10px;
 }
 #quicklinks a{
     text-decoration: none;
+    color: black;
+}
+footer{
+    display: flex;
+    justify-content: space-between;
+    background-color:#2a4d88;
+    padding: 0px 60px;
 }
