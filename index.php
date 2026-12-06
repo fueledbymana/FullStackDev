@@ -8,7 +8,7 @@
       "alt" => "python logo",
       "category" => "Guide",
       "level" => "Beginner",
-      "duration" => "4"
+      "duration" => 4
     ],
     [
       "title" => "Web Development Basics",
@@ -17,7 +17,7 @@
       "alt" => "webdev logo",
       "category" => "Documentation",
       "level" => "Beginner",
-      "duration" => "3"
+      "duration" => 3
     ],
     [
       "title" => "Server Management",
@@ -26,7 +26,7 @@
       "alt" => "server management logo",
       "category" => "Practice",
       "level" => "Intermediate",
-      "duration" => "8"
+      "duration" => 8
     ],
     [
       "title" => "FullStack Web Development",
@@ -35,7 +35,7 @@
       "alt" => "fullstack logo",
       "category" => "Practice",
       "level" => "Advanced",
-      "duration" => "13"
+      "duration" => 13
     ],
     [
       "title" => "Game Development",
@@ -44,7 +44,7 @@
       "alt" => "gamedev logo",
       "category" => "Guide",
       "level" => "Beginner",
-      "duration" => "3"
+      "duration" => 3
     ],
     [
       "title" => "Cyber Security Architecture",
@@ -53,7 +53,7 @@
       "alt" => "cyber security logo",
       "category" => "Documentation",
       "level" => "Intermediate",
-      "duration" => "8"
+      "duration" => 8
     ]
   ];
 //   $beginnerCourses = array_filter(
@@ -134,7 +134,7 @@
                     <div class="card-footer">
                     <span class="card-btn"><?= $resources["category"] ?></span>
                     <span class="card-btn"><?= $resources["level"] ?></span>
-                    <span class="card-btn"><?= $resources["duration"] ?></span>
+                    <span class="card-btn"><?= formatDuration($resources["duration"]) ?></span>
                 
                     </div>
                 </article>
@@ -153,7 +153,7 @@
                     <div class="card-footer">
                     <span class="card-btn"><?= $beginnercourses["category"] ?></span>
                     <span class="card-btn"><?= $beginnercourses["level"] ?></span>
-                    <span class="card-btn"><?= $beginnercourses["duration"] ?></span>
+                    <span class="card-btn"><?= formatDuration($beginnercourses["duration"])?></span>
                     </div>
                 </article>
             <?php endforeach; ?>
