@@ -80,7 +80,7 @@ body{
 .btn{
     display: inline-block;
     padding: 10px 20px;
-    background-color: black;
+    background-color: #112a46;
     color: white;
     text-decoration: none;
     font-size: 16px;
@@ -110,11 +110,11 @@ body{
     margin-top: 0;
 }
 
-.courses-container {
+/* .courses-container {
   display: flex;
   justify-content: center;
   gap: 30px;
-}
+} */
 .courses-container {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -177,6 +177,45 @@ body{
     flex: 1;
     text-align: center;
 }
+
+.video-cag{
+    display: flex;
+    justify-content: space-between;
+}
+.cag{
+    flex: 1;
+    padding: 0px 60px;
+}
+.cag h2{
+    font-size: 40px;
+    font-weight: 500;
+    font-family: 'Rubik', sans-serif;
+    margin-left: 10px;
+}
+.cag ul{
+    list-style: none;
+    padding: 0;
+}
+
+.cag li{
+    background-color: #112a46;
+    color: white;
+    padding: 20px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+.cag li.totaltime {
+    background-color: #6b2929;
+    color: white;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.cag li.totaltime p {
+    margin: 0;
+    font-size: 18px;
+}
+
 .video, .audio{
     padding: 0px 60px;
 }

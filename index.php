@@ -1,4 +1,5 @@
 <?php
+    require_once 'functions.php';
   $resources = [
     [
       "title" => "Python Basics",
@@ -7,7 +8,7 @@
       "alt" => "python logo",
       "category" => "Guide",
       "level" => "Beginner",
-      "duration" => "4 weeks"
+      "duration" => "4"
     ],
     [
       "title" => "Web Development Basics",
@@ -16,7 +17,7 @@
       "alt" => "webdev logo",
       "category" => "Documentation",
       "level" => "Beginner",
-      "duration" => "3 weeks"
+      "duration" => "3"
     ],
     [
       "title" => "Server Management",
@@ -25,7 +26,7 @@
       "alt" => "server management logo",
       "category" => "Practice",
       "level" => "Intermediate",
-      "duration" => "8 weeks"
+      "duration" => "8"
     ],
     [
       "title" => "FullStack Web Development",
@@ -34,7 +35,7 @@
       "alt" => "fullstack logo",
       "category" => "Practice",
       "level" => "Advanced",
-      "duration" => "13 weeks"
+      "duration" => "13"
     ],
     [
       "title" => "Game Development",
@@ -43,7 +44,7 @@
       "alt" => "gamedev logo",
       "category" => "Guide",
       "level" => "Beginner",
-      "duration" => "3 weeks"
+      "duration" => "3"
     ],
     [
       "title" => "Cyber Security Architecture",
@@ -52,13 +53,33 @@
       "alt" => "cyber security logo",
       "category" => "Documentation",
       "level" => "Intermediate",
-      "duration" => "8 weeks"
+      "duration" => "8"
     ]
   ];
-  $beginnerCourses = array_filter(
-  $resources,
-  fn($course) => $course["level"] === "Beginner"
-);
+//   $beginnerCourses = array_filter(
+//   $resources,
+//   fn($course) => $course["level"] === "Beginner"
+// );
+// $courseList = array_map(
+//   fn($course) => $course["title"] . " (" . $course["duration"] . ")",
+//   $resources
+// );
+// $totalWeeks = array_reduce(
+//   $resources,
+//   fn($total, $course) => $total + (int) $course["duration"],
+//   0);
+
+//   $formatDuration = function($duration) {
+//     if ($duration ==1) {
+//         return $duration . "week";
+//     } else {
+//         return $duration . " weeks";
+//     }
+  // }
+
+    $beginnerCourses = getCoursesByLevel($resources, "Beginner");
+  $courseList = getCourseSummaries($resources);
+  $totalWeeks = getTotalWeeks($resources);
 ?>
 
 
@@ -139,14 +160,27 @@
         </div>
         </section>
 
-
+        <div class="video-cag">
         <section class="video">
             <h2>Lecture Video</h2>
             <video controls width="600" height="400">
             <source src="video.mp4" type="video/mp4">
             Your browser does not support the video tag.
             </video>
+        
         </section>
+        <section class="cag">
+            <h2>Course at a glance</h2>
+            <div class="cag-container">
+            <ul>
+                <?php foreach ($courseList as $course): ?> 
+                    <li class="cag-card"><?= $course ?></li>
+                <?php endforeach; ?>
+                <li class="totaltime"><?= "<p>Total study time: " . $totalWeeks . " weeks</p>" ?></li>
+            </ul>
+            </div>
+        </section>
+        </div>
 
         <section class="audio">
             <h2>Audio Lecture</h2>
