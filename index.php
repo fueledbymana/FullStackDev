@@ -137,6 +137,7 @@ $categories = $pdo->query(
             <h1>Welcome to</h1>
             <h2>Pasang's Learning Website</h2>
             <a class="btn" href="#courses">Join a Course</a>
+            <a class="btn" href="add.php">Add a Course</a>
             </div>
             <div class="hero-image">
                 <img src="https://i.pinimg.com/736x/77/4f/eb/774feb5f288a559520b23122f22b20ff.jpg" alt="Learning Image">
