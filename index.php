@@ -1,85 +1,102 @@
 <?php
-    require_once 'functions.php';
-  $resources = [
-    [
-      "title" => "Python Basics",
-      "description" => "Learn the basic concepts of Python with problem solving exercises and lecture videos.",
-      "image" => "https://4kwallpapers.com/images/wallpapers/python-logo-dark-2880x1800-16094.png",
-      "alt" => "python logo",
-      "category" => "Guide",
-      "level" => "Beginner",
-      "duration" => 4
-    ],
-    [
-      "title" => "Web Development Basics",
-      "description" => "Learn the basic concepts of web development with problem solving exercises and lecture videos.",
-      "image" => "https://web.dev/images/social-wide.jpg",
-      "alt" => "webdev logo",
-      "category" => "Documentation",
-      "level" => "Beginner",
-      "duration" => 3
-    ],
-    [
-      "title" => "Server Management",
-      "description" => "Learn the basic concepts of server management with problem solving exercises and lecture videos.",
-      "image" => "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPnH5yAEnPFnpjkA2AYztxl1dyobZk1cdlp6EqazyVvxQAik4PxhOCu1c5&s=10",
-      "alt" => "server management logo",
-      "category" => "Practice",
-      "level" => "Intermediate",
-      "duration" => 8
-    ],
-    [
-      "title" => "FullStack Web Development",
-      "description" => "Learn more complicated concepts of Web Development with problem solving exercises and lecture videos.",
-      "image" => "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRc2bbmNyT4ZD-o7Tp4VzowGLhnh5v4e8Dyc-EyNPgkm_cLpkDjE9QAKm4F&s=10",
-      "alt" => "fullstack logo",
-      "category" => "Practice",
-      "level" => "Advanced",
-      "duration" => 13
-    ],
-    [
-      "title" => "Game Development",
-      "description" => "Learn the basic concepts of game development with problem solving exercises and lecture videos.",
-      "image" => "https://gamedevjs.com/wp-content/uploads/2026/11/saves-gamedevjs-banner-728x394.png",
-      "alt" => "gamedev logo",
-      "category" => "Guide",
-      "level" => "Beginner",
-      "duration" => 3
-    ],
-    [
-      "title" => "Cyber Security Architecture",
-      "description" => "Learn the basic concepts of cyber security architecture with problem solving exercises and lecture videos.",
-      "image" => "https://media.bridewell.com/web/images/default-source/learn/cia-triad-thumbnail-(1)33861d20-908d-4cbf-8e71-cf02ecc27b61.jpg?sfvrsn=15d451b0_3",
-      "alt" => "cyber security logo",
-      "category" => "Documentation",
-      "level" => "Intermediate",
-      "duration" => 8
-    ]
-  ];
-//   $beginnerCourses = array_filter(
-//   $resources,
-//   fn($course) => $course["level"] === "Beginner"
-// );
-// $courseList = array_map(
-//   fn($course) => $course["title"] . " (" . $course["duration"] . ")",
-//   $resources
-// );
-// $totalWeeks = array_reduce(
-//   $resources,
-//   fn($total, $course) => $total + (int) $course["duration"],
-//   0);
 
-//   $formatDuration = function($duration) {
-//     if ($duration ==1) {
-//         return $duration . "week";
-//     } else {
-//         return $duration . " weeks";
-//     }
-  // }
+require_once __DIR__ . '/connect.php';
+require_once __DIR__ . '/functions.php';
 
-    $beginnerCourses = getCoursesByLevel($resources, "Beginner");
-  $courseList = getCourseSummaries($resources);
-  $totalWeeks = getTotalWeeks($resources);
+$search = trim($_GET['q'] ?? '');
+$filter = trim($_GET['filter'] ?? '');
+
+$page = max(1, (int)($_GET['page'] ?? 1));
+$perPage = 3;
+
+$where = [];
+$params = [];
+
+if ($search !== '') {
+    $where[] = 'Courses.title LIKE :search';
+    $params['search'] = '%' . $search . '%';
+}
+
+if ($filter !== '') {
+    $where[] = 'Courses.category_id = :filter';
+    $params['filter'] = $filter;
+}
+
+$whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+
+
+$fromSql = '
+    FROM Courses
+    LEFT JOIN Categories
+        ON Courses.category_id = Categories.category_id
+    LEFT JOIN Levels
+        ON Courses.level_id = Levels.level_id
+';
+
+
+$count = $pdo->prepare(
+    'SELECT COUNT(*)' . $fromSql . $whereSql
+);
+
+$count->execute($params);
+
+$totalRecords = (int)$count->fetchColumn();
+
+$totalPages = max(1, (int)ceil($totalRecords / $perPage));
+
+$page = min($page, $totalPages);
+
+$offset = ($page - 1) * $perPage;
+
+
+$sql = '
+    SELECT
+        Courses.*,
+        Categories.category_name,
+        Levels.level_name
+    ' . $fromSql . $whereSql . '
+    ORDER BY Courses.course_id DESC
+    LIMIT :limit OFFSET :offset
+';
+
+$stmt = $pdo->prepare($sql);
+
+foreach ($params as $key => $value) {
+    $stmt->bindValue(':' . $key, $value);
+}
+
+$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+$stmt->execute();
+
+$resources = $stmt->fetchAll();
+
+$allCoursesStmt = $pdo->prepare("
+    SELECT
+        Courses.*,
+        Categories.category_name,
+        Levels.level_name
+    FROM Courses
+    LEFT JOIN Categories
+        ON Courses.category_id = Categories.category_id
+    LEFT JOIN Levels
+        ON Courses.level_id = Levels.level_id
+");
+
+$allCoursesStmt->execute();
+
+$allCourses = $allCoursesStmt->fetchAll();
+
+$beginnerCourses = getCoursesByLevel($allCourses, 'Beginner');
+
+$courseList = getCourseSummaries($allCourses);
+$totalWeeks = getTotalWeeks($allCourses);
+
+$categories = $pdo->query(
+    'SELECT * FROM Categories'
+)->fetchAll();
+
 ?>
 
 
@@ -108,6 +125,10 @@
                 <li><a href="#about">About</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
+            <div class="userlogs">
+                <a href="register.php" class="nav-btn">Register</a>
+                <a href="login.php" class="nav-btn">Login</a>
+            </div>
         </nav>
     </header>
     <main>
@@ -122,43 +143,178 @@
             </div>
         </section>
 
-        <section id="courses">
-            <h2>Available Courses</h2>  
-            <div class="courses-container">
-            <?php foreach ($resources as $resources): ?>
-                <article class="card">
-                    <img src="<?= $resources["image"] ?>" alt="<?= $resources["alt"] ?>" class="card-image">
-                    <h3><?= $resources["title"] ?></h3>
-                    <p><?= $resources["description"] ?></p>
+        <section class= "searchbar">
+        <form method="GET" action="index.php">
 
-                    <div class="card-footer">
-                    <span class="card-btn"><?= $resources["category"] ?></span>
-                    <span class="card-btn"><?= $resources["level"] ?></span>
-                    <span class="card-btn"><?= formatDuration($resources["duration"]) ?></span>
+            <input
+                type="search"
+                name="q"
+                placeholder="Search courses..."
+                value="<?= htmlspecialchars($search) ?>"
+            >
+
+            <select name="filter">
+
+                <option value="">All Categories</option>
+
+                <?php foreach ($categories as $category): ?>
+
+                    <option
+                        value="<?= $category['category_id'] ?>"
+                        <?= $filter == $category['category_id'] ? 'selected' : '' ?>
+                    >
+                        <?= htmlspecialchars($category['category_name']) ?>
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+
+            <button type="submit">Search</button>
+
+            <a href="index.php">Reset</a>
+
+        </form>
+        </section>
                 
-                    </div>
-                </article>
-            <?php endforeach; ?>
-        </div>
-        </section>
-         <section id="beginnercourses">
-            <h2>Beginner Courses</h2>  
-            <div class="courses-container">
-            <?php foreach ($beginnerCourses as $beginnercourses): ?>
-                <article class="card">
-                    <img src="<?= $beginnercourses["image"] ?>" alt="<?= $beginnercourses["alt"] ?>" class="card-image">
-                    <h3><?= $beginnercourses["title"] ?></h3>
-                    <p><?= $beginnercourses["description"] ?></p>
+        <section id="courses">
+            <h2>Available Courses</h2>
+            <?php if (!$resources): ?>
+                <p>No records found.</p>
+            <?php endif; ?>
 
-                    <div class="card-footer">
-                    <span class="card-btn"><?= $beginnercourses["category"] ?></span>
-                    <span class="card-btn"><?= $beginnercourses["level"] ?></span>
-                    <span class="card-btn"><?= formatDuration($beginnercourses["duration"])?></span>
-                    </div>
+            <div class="courses-container">
+
+                <?php foreach ($resources as $resource): ?>
+
+                    <article class="card">
+
+                        
+                    <?php if (!empty($resource['image_url'])): ?>
+
+                        <?php
+                        $imageSrc = filter_var($resource['image_url'], FILTER_VALIDATE_URL)
+                            ? $resource['image_url']
+                            : 'uploads/' . basename($resource['image_url']);
+                        ?>
+
+                        <img
+                            src="<?= htmlspecialchars($imageSrc) ?>"
+                            alt="<?= htmlspecialchars($resource['image_alt'] ?? '') ?>"
+                            class="card-image"
+                        >
+
+                    <?php endif; ?>
+
+
+                        <h3><?= htmlspecialchars($resource["title"]) ?></h3>
+
+                        <p><?= htmlspecialchars($resource["description"] ?? "") ?></p>
+
+                        <div class="card-footer">
+
+                            <span class="card-btn">
+                                <?= htmlspecialchars($resource["category_name"] ?? "Uncategorised") ?>
+                            </span>
+
+                            <span class="card-btn">
+                                <?= htmlspecialchars($resource["level_name"] ?? "Not specified") ?>
+                            </span>
+
+                            <span class="card-btn">
+                                <?= formatDuration($resource["duration_weeks"]) ?>
+                            </span> 
+                        </div>
+                        <div class="card-footer">
+                        <span class="card-btn2" >
+                                <a href="edit.php?id=<?= (int)$resource['course_id'] ?>">Edit</a>
+                        </span>
+                            <span class="card-btn2">
+                                <a href="delete.php?id=<?= (int)$resource['course_id'] ?>">Delete</a>
+                        </span>
+                        </div>
                 </article>
-            <?php endforeach; ?>
-        </div>
+                <?php endforeach; ?>
+            </div>
+            <div class="pageno">
+            <?php
+
+            for ($i = 1; $i <= $totalPages; $i++) {
+
+                $linkParams = ['page' => $i];
+
+                if ($search !== '') {
+                    $linkParams['q'] = $search;
+                }
+
+                if ($filter !== '') {
+                    $linkParams['filter'] = $filter;
+                }
+
+                $url = 'index.php?' . http_build_query($linkParams);
+
+                echo '<a href="' . htmlspecialchars($url) . '">' . $i . '</a> ';
+            }
+
+            ?>
+            </div>
+
         </section>
+         
+        <section id="beginnercourses">
+            <h2>Beginner Courses</h2>
+
+            <div class="courses-container">
+
+                <?php foreach ($beginnerCourses as $beginnercourse): ?>
+
+                    <article class="card">
+
+                        
+                        <?php if (!empty($beginnercourse['image_url'])): ?>
+
+                            <?php
+                            $imageSrc = filter_var($beginnercourse['image_url'], FILTER_VALIDATE_URL)
+                                ? $beginnercourse['image_url']
+                                : 'uploads/' . basename($beginnercourse['image_url']);
+                            ?>
+
+                            <img
+                                src="<?= htmlspecialchars($imageSrc) ?>"
+                                alt="<?= htmlspecialchars($beginnercourse['image_alt'] ?? '') ?>"
+                                class="card-image"
+                            >
+
+                        <?php endif; ?>
+
+
+                        <h3><?= htmlspecialchars($beginnercourse["title"]) ?></h3>
+
+                        <p><?= htmlspecialchars($beginnercourse["description"] ?? "") ?></p>
+
+                        <div class="card-footer">
+
+                            <span class="card-btn">
+                                <?= htmlspecialchars($beginnercourse["category_name"] ?? "Uncategorised") ?>
+                            </span>
+
+                            <span class="card-btn">
+                                <?= htmlspecialchars($beginnercourse["level_name"] ?? "Not specified") ?>
+                            </span>
+
+                            <span class="card-btn">
+                                <?= formatDuration($beginnercourse["duration_weeks"]) ?>
+                            </span>
+
+                        </div>
+
+                    </article>
+
+                <?php endforeach; ?>
+
+            </div>
+        </section>
+
 
         <div class="video-cag">
         <section class="video">
@@ -173,10 +329,14 @@
             <h2>Course at a glance</h2>
             <div class="cag-container">
             <ul>
-                <?php foreach ($courseList as $course): ?> 
-                    <li class="cag-card"><?= $course ?></li>
+                <?php foreach ($courseList as $course): ?>
+                    <li class="cag-card">
+                        <?= htmlspecialchars($course) ?>
+                    </li>
                 <?php endforeach; ?>
-                <li class="totaltime"><?= "<p>Total study time: " . $totalWeeks . " weeks</p>" ?></li>
+                <li class="totaltime">
+                    <p>Total study time: <?= (int)$totalWeeks ?> weeks</p>
+                </li>
             </ul>
             </div>
         </section>
